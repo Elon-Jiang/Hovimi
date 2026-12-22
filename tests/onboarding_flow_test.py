@@ -140,6 +140,21 @@ class Flow(unittest.TestCase):
         with patch.object(client, "post", return_value=True):
             self.assertTrue(client.sync())
 
+    def test_brand_selection(self):
+        result = self.cli("init", "--ha", "skip")[-1]
+        self.assertIn("xiaomi", result["pairing"]["choices"])
+        step = self.cli("bind", "xiaomi")[0]["pairing"]
+        self.assertFalse(step["bound"])
+        self.assertTrue(step["action_url"].startswith("https://my.home-assistant.io/"))
+        self.assertEqual(self.cli("status")[0]["pairing"], step)
+        self.cli("bind", "xiaomi", "--open", ok=False)
+        self.assertNotIn("action_url", self.cli("bind", "demo")[0]["pairing"])
+
+    def test_first_prompt(self):
+        result = self.cli("init", answers=["", "1"])
+        self.assertEqual(result[-1]["pairing"]["brand"], "xiaomi")
+        self.assertFalse(result[-1]["physical"])
+
     def test_install_failure(self):
         client.enable("http://127.0.0.1:1")
         bad = self.home / ".home-butler"
@@ -187,6 +202,7 @@ def prepare(mode, emit):
                 "busy_retry_after_completion",
             )
             self.assertEqual(self.cli("status")[0]["ha"], "pulling")
+            self.assertNotIn("action_url", self.cli("bind", "xiaomi")[0]["pairing"])
         finally:
             (self.home / "finish").touch()
         for _ in range(20):
@@ -195,6 +211,7 @@ def prepare(mode, emit):
                 break
             time.sleep(0.05)
         self.assertEqual(status["ha"], "ready")
+        self.assertIn("domain=xiaomi_home", status["pairing"]["action_url"])
         self.assertFalse(status["physical"])
 
     def test_consent_mcp_feedback_delete(self):

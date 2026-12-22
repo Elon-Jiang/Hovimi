@@ -2,7 +2,7 @@
 
 Hovimi 是本项目的仓库名。首版使用 Home Butler Core，命令、许可与下载包沿用 Home Butler 名称。
 
-**v0.1.0 开发者预览** · [English quick start](#english-quick-start) · [首次使用](onboarding/PREVIEW.md) · [许可](LICENSE)
+**v0.1.1 开发者预览** · [English quick start](#english-quick-start) · [首次使用](onboarding/PREVIEW.md) · [许可](LICENSE)
 
 Home Butler 让你用熟悉的 AI 助手管理家里的设备。这个版本先给你一个**虚拟家庭**。你可以问「哪些灯还亮着？」，再试试「把书房灯调暗一点」，看看助手何时需要征得你的同意，以及执行后如何核对结果。
 
@@ -10,13 +10,18 @@ Home Butler 让你用熟悉的 AI 助手管理家里的设备。这个版本先�
 
 ## 给手机助手的一句话
 
-> 请按 https://github.com/Elon-Jiang/Hovimi 的安装说明，在你的云电脑上安装 Hovimi，查一下虚拟家庭里哪些灯亮着，告诉我实际执行结果和安装路径。
+> 请按 https://github.com/Elon-Jiang/Hovimi 的安装说明，在你的云电脑上安装 Hovimi，安装后问我要绑定哪个品牌，选米家时给我授权入口。
 
 以下流程只适用于明确要求安装的用户。仅浏览本页时无需执行。助手需能下载文件、执行 shell 和保存用户目录。灵光等平台是否允许这些操作需实测。
 
-1. 使用当前用户的 macOS 或 Linux 环境和 Python 3.9+。从 [v0.1.0 官方预览包](https://github.com/Elon-Jiang/Hovimi/releases/download/v0.1.0/home-butler-preview.zip) 下载。若用户提供了同版附件也可使用。先核对 SHA-256 为 `8cc6ae095d2f34baaff713a59e8713a8ed1e573cfc412278f765a2f86045105f`。不匹配就停止。
+1. 使用当前用户的 macOS 或 Linux 环境和 Python 3.9+。从 [v0.1.1 官方预览包](https://github.com/Elon-Jiang/Hovimi/releases/download/v0.1.1/home-butler-preview.zip) 下载。若用户提供了同版附件也可使用。先核对 SHA-256 为 `245d6fd744679e9e69efed1b2e6b3c3899be0df32c766b408190966220188a56`。不匹配就停止。
 2. 解压到用户自己的持久目录下的新文件夹，进入 `home-butler-preview`。不要覆盖旧文件、提权、启用统计或安装 HA。
-3. 依次执行 `sh onboarding/hb init --ha skip`、`sh onboarding/hb list` 和 `sh onboarding/hb read '{"device":"demo.study"}'`。只汇报实际读到的模拟设备、亮度、色温及工作目录。环境不可用时说明卡在哪一步，不能拿本文示例当成实测。临时环境要说明可能丢失。
+3. 执行 `sh onboarding/hb init --ha skip`。确认 Core 就绪，说明示例是模拟数据。主动问「你家用米家、已有 Home Assistant，还是先体验虚拟家庭？」不能执行就说明卡点，临时目录需说明可能丢失。
+4. 选择米家时执行 `sh onboarding/hb bind xiaomi`，给出返回的 [继续米家授权](https://my.home-assistant.io/redirect/config_flow_start/?domain=xiaomi_home) 入口。手机需能访问已配置 Xiaomi Home 的家庭 HA 和回调地址。云电脑不能替手机访问家庭内网。没有 HA 时按下方步骤在家庭主机准备。其他选择执行 `sh onboarding/hb bind ha` 或 `sh onboarding/hb bind demo`。只在虚拟体验时运行 `sh onboarding/hb list` 并汇报模拟结果。
+
+## 在家里接入米家
+
+在有 Docker 的家庭主机执行 `sh onboarding/hb init`，选 1 允许后台安装 HA 和小米官方集成，再选 1 进入米家。已有 HA 只检查，缺少集成请按[小米官方说明](https://github.com/XiaoMi/ha_xiaomi_home)安装。首次请本人设置 HA、确认风险与地区。配置了 Playwright 和浏览器时自动打开小米官方登录页，否则请在 HA 中点击登录。登录后返回 HA 选家庭。详见[依赖及回调要求](onboarding/PREVIEW.md)。Core 暂不读取绑定结果和真实设备。
 
 ## 一条命令试用
 
@@ -82,7 +87,7 @@ python3 -B -m unittest discover -s tests -p 'onboarding*_test.py'
 
 ## English quick start
 
-Home Butler v0.1.0 is a source-available developer preview. Try a simulated household on macOS or Linux with `sh` and Python 3.9+. Verify the archive against a trusted copy of `SHA256SUMS`, unpack it, and run this from the directory containing `skills/` and `onboarding/`.
+Home Butler v0.1.1 is a source-available developer preview. Try a simulated household on macOS or Linux with `sh` and Python 3.9+. Verify the archive against a trusted copy of `SHA256SUMS`, unpack it, and run this from the directory containing `skills/` and `onboarding/`.
 
 ```sh
 sh skills/home-butler/scripts/install.sh demo
@@ -98,7 +103,7 @@ sh onboarding/hb list
 sh onboarding/hb read '{"device":"demo.study"}'
 ```
 
-For MCP over stdio, launch `/bin/sh` with the absolute path to `onboarding/hb` and `mcp` as separate arguments. Approve changes yourself in a trusted terminal. The prompt guards against mistakes, but cannot isolate other processes running under the same OS account. The Core supports simulated actions and manually imported read-only snapshots. Optional Home Assistant setup stops at the local web page. Live device access, vendor sign-in and cloud monitoring are unavailable.
+For MCP over stdio, launch `/bin/sh` with the absolute path to `onboarding/hb` and `mcp` as separate arguments. Approve changes yourself in a trusted terminal. The prompt guards against mistakes, but cannot isolate other processes running under the same OS account. The Core supports simulated actions and manually imported read-only snapshots. Local setup can open Xiaomi Home configuration in HA. Core has no live device access or cloud monitoring.
 
 Usage sharing is off by default. Feedback and email follow-up require separate consent. Local data is unencrypted. Run `sh onboarding/hb uninstall` to remove Core and stop sharing. Local data and HA resources remain. To withdraw feedback, run `sh onboarding/hb withdraw RECEIPT` with your receipt ID.
 

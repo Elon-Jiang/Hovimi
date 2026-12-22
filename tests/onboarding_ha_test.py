@@ -8,6 +8,8 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "onboarding"))
+import pair
 from onboarding import ha
 
 CID = "a" * 64
@@ -138,6 +140,33 @@ class HA(unittest.TestCase):
         self.assertEqual(
             sum(cmd[:2] == ("container", "create") for cmd in self.cmds), 1
         )
+
+    def test_new_volume_only(self):
+        self.setup_docker()
+        self.get.side_effect = [ConnectionRefusedError(), (200, "", b"<home-assistant>"),
+                                (200, "", b"<home-assistant>")]
+        with patch.object(pair, "install") as install:
+            self.assertEqual(self.prepare("xiaomi"), "ready")
+            self.assertEqual(self.prepare("xiaomi"), "existing")
+            install.assert_called_once_with(self.docker, CID)
+            self.assertLess(self.stages.index("component"), self.stages.index("waiting"))
+
+    def test_bad_component(self):
+        import io
+        self.setup_docker()
+        with patch.object(pair.urllib.request, "urlopen", return_value=io.BytesIO(b"bad")):
+            self.assertEqual(self.prepare("xiaomi"), "component_failed")
+        self.assertEqual(self.state, "created")
+
+    def test_login_target(self):
+        url = ("https://account.xiaomi.com/oauth2/authorize?response_type=code&"
+               "client_id=demo&state=demo&redirect_uri=http%3A%2F%2Fhomeassistant.local"
+               "%3A8123%2Fapi%2Fwebhook%2Ftest")
+        self.assertTrue(pair.official(url))
+        for bad in (url.replace("xiaomi.com", "xiaomi.com.example.org"),
+                    url.replace("homeassistant.local", "other.local"),
+                    url.replace("state=", "absent="), url.replace("https:", "http:")):
+            self.assertFalse(pair.official(bad))
 
     def test_port_reserved(self):
         self.setup_docker()

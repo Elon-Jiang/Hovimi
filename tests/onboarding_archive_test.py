@@ -17,7 +17,7 @@ EXPECTED = (
     | {"README.md", "SKILL.md"}
     | {
         "onboarding/" + part
-        for part in ("hb", "client.py", "feedback_fields.py", "start.py", "ha.py")
+        for part in ("hb", "client.py", "feedback_fields.py", "start.py", "ha.py", "pair.py")
     }
     | {
         "skills/home-butler/" + part

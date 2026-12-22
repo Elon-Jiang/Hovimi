@@ -1,4 +1,8 @@
-# Hovimi v0.1.0 · 开发者预览
+# Hovimi v0.1.1 · 开发者预览
+
+新安装后可选择米家、已有 HA 或虚拟家庭。在家庭主机执行 `sh onboarding/hb init`，选择 1 后后台准备 HA，仅向全新配置卷安装校验过的小米官方集成。再次选择 1 即可等待并打开米家配置。本人确认风险、地区后，配置 Playwright 与浏览器可自动打开小米登录，否则请点击 HA 中的登录链接。授权后请回到 HA 选择家庭。
+
+已验证隔离容器写入及模拟浏览器跳转。真实账号回调和灵光手机端尚待实测，云电脑本机地址无法连接家庭 HA。详见 [首次使用](https://github.com/Elon-Jiang/Hovimi/blob/v0.1.1/onboarding/PREVIEW.md)。
 
 「虚拟家庭里哪些灯还亮着？」从这个问题开始，你可以离线查询四台模拟设备，给助手设置操作权限，批准或拒绝修改，再检查模拟结果。
 
@@ -24,7 +28,7 @@ sh skills/home-butler/scripts/install.sh demo
 ## 试用范围
 
 - 支持本地命令行和 MCP。设备操作限于模拟环境，手动导入的快照只读。豆包、灵光、ChatGPT 等平台尚未完成接入验证。
-- 可选检查本机 HA 页面，或由本人确认后通过本地 Docker 准备 HA。页面就绪后由本人设置账号。本版没有厂商绑定、真实设备控制或后台巡查。
+- 可选检查本机 HA 页面，或由本人确认后通过本地 Docker 准备 HA。页面就绪后由本人设置账号。Core 尚未验证绑定、真实设备控制或后台巡查。
 - 使用统计默认关闭，反馈和邮件回访另行确认。未提供公开接收服务。卸载 Core 会保留本地数据和 HA 资源，撤回步骤见预览包中的 `README.md`。
 
 源码公开，采用 **Home Butler 非商业许可 1.0**。个人及家庭非商业使用永久免费，包括使用自费助手或云主机。嵌入销售、付费部署、收费托管等商业用途须另获书面授权。详见源码包中的 `LICENSE` 和 `COMMERCIAL.md`。
@@ -33,4 +37,4 @@ sh skills/home-butler/scripts/install.sh demo
 
 Verify `home-butler-preview.zip` against a trusted copy of `SHA256SUMS`. Unpack it and run the two commands above on macOS or Linux with Python 3.9+ and `sh`. The offline demo runs without installation. Only the simulated study light is on. For source, builds and tests, choose `home-butler-source.zip`.
 
-This preview supports simulated actions and read-only snapshots. Optional Home Assistant setup checks the local web page. There is no live device control, vendor login or hosted monitoring. Usage sharing is off by default. Personal and household noncommercial use is permanently free under the included license. Commercial use requires separate written permission.
+This preview supports simulated actions and read-only snapshots. Optional Home Assistant setup checks the local web page. There is no live device control, Core account sync or hosted monitoring. Usage sharing is off by default. Personal and household noncommercial use is permanently free under the included license. Commercial use requires separate written permission.

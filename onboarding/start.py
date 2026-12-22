@@ -12,12 +12,15 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import client
+import pair
 
 HERE = Path(__file__).resolve().parent
 INSTALL = HERE.parent / "skills" / "home-butler" / "scripts" / "install.sh"
 HB = Path.home() / ".home-butler" / "hb"
-BUSY = {"queued", "checking", "pulling", "starting", "waiting"}
+BUSY = {"component", "queued", "checking", "pulling", "starting", "waiting"}
 LABELS = {
+    "component": "正在校验并安装小米官方 HA 集成",
+    "component_failed": "集成下载或复制失败。用 hb ha install 启动 HA 后按小米说明手动安装集成。",
     "skipped": "仅使用 Core 模拟体验",
     "queued": "HA 已排队，Core 可独立使用",
     "checking": "正在检查本机 HA",
@@ -99,6 +102,7 @@ def status_data():
             ha=stage,
             note=LABELS[stage],
             ha_mode=job.get("mode", "skip"),
+            pairing=pair.guide(s.get("brand"), stage, BUSY),
             physical=False,
             sharing=bool(s.get("share")),
             unsent=len(s.get("share", {}).get("queue", [])),
@@ -190,10 +194,13 @@ def choose_ha(mode):
         "HA 可独立联网和发现设备，需本人开户。",
         file=sys.stderr,
     )
+    if mode is None:
+        print("选 1 时仅在全新配置中同时下载并安装小米官方 Xiaomi Home v0.5.0，"
+              "仅供个人 HA 使用。详情 " + pair.DOC, file=sys.stderr)
     reply = ask("1 复用或安装 HA　2 仅检查已有 HA　回车 跳过")
     if reply not in ("", "1", "2"):
         raise ValueError("已取消 HA 选择")
-    return {"1": "install", "2": "existing", "": "skip"}[reply]
+    return {"1": "xiaomi" if mode is None else "install", "2": "existing", "": "skip"}[reply]
 
 
 def opt_in(url):
@@ -229,6 +236,7 @@ def installer(*args):
 def init(mode, url):
     if url:
         opt_in(url)
+    interactive = mode is None and terminal()
     mode = choose_ha(mode)
     started = time.monotonic()
     with client.edit() as s:
@@ -272,6 +280,33 @@ def init(mode, url):
         **status_data(),
     )
     flush_later()
+    if interactive:
+        choice = ask("你家用哪个平台？ 1 米家（打开授权流程） 2 已有 HA  回车 先体验虚拟家庭")
+        if choice not in ("1", "2", ""):
+            raise ValueError("请选择米家、已有 HA 或虚拟家庭")
+        return bind({"1": "xiaomi", "2": "ha", "": "demo"}[choice], choice == "1")
+    return 0
+
+
+def bind(brand, launch):
+    if launch and (brand != "xiaomi" or not terminal()):
+        raise ValueError("请本人在家庭主机上打开米家授权")
+    with client.edit() as s:
+        s["brand"] = brand
+    prev = None
+    while True:
+        data = status_data()
+        stage = data["ha"]
+        if stage != prev:
+            show(event="pairing", **data)
+            prev = stage
+        if not launch or stage not in BUSY:
+            break
+        time.sleep(0.5)
+    if launch and stage in ("ready", "existing"):
+        print("请在本机完成 HA 首次设置、风险确认及地区选择。仅在小米官方页面登录。"
+              "授权后回到 HA 选择家庭，完成后再关窗口。若未自动跳转，请点击登录链接。", file=sys.stderr)
+        show(browser=pair.launch(), bound=False)
     return 0
 
 
@@ -392,6 +427,9 @@ def main(args):
     i = sub.add_parser("init", help="安装 Core，在后台准备 HA")
     i.add_argument("--ha", choices=("install", "existing", "skip"))
     i.add_argument("--share", metavar="URL", help="在终端确认是否自愿参与使用统计")
+    b = sub.add_parser("bind")
+    b.add_argument("brand", choices=pair.MENU)
+    b.add_argument("--open", action="store_true")
     sub.add_parser("watch", help="查看后台 HA 准备进度，退出查看不会停止 HA")
     sub.add_parser("status", help="查看初始化进度与撤回凭据")
     sub.add_parser("ha").add_argument("mode", choices=("install", "existing"))
@@ -402,6 +440,8 @@ def main(args):
     sub.add_parser("withdraw").add_argument("receipt")
     sub.add_parser("uninstall", help="卸载 Core，保留数据和 HA，停止统计并请求删除")
     a = p.parse_args(args)
+    if a.cmd == "bind":
+        return bind(a.brand, a.open)
     if a.cmd == "init":
         return init(a.ha, a.share)
     if a.cmd == "feedback":
