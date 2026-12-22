@@ -1,12 +1,26 @@
 # Hovimi
 
+**v0.1.3 · 家庭 Mac 安装试验版**　[安装说明](mac/INSTALL.md) · [下载 Mac 安装包](https://github.com/Elon-Jiang/Hovimi/releases/download/v0.1.3/Hovimi-mac.zip) · [校验清单](mac/SHA256SUMS)
+
+本人使用的 Apple 芯片 Mac，macOS 15 或以上。可安装本机家庭服务，或由本人授权连接已有 Home Assistant。保留本人确认，设备配对和助手授权单独进行。个人及家庭非商业自用免费，商业用途须另获书面授权。见[许可](LICENSE)与[第三方声明](NOTICE.md)。
+
+在手机上可以试着说
+
+> 请按 https://raw.githubusercontent.com/Elon-Jiang/Hovimi/v0.1.3/mac/INSTALL.md 帮我在家里的 Mac 启动 Hovimi，只有云电脑就给我原包下载链接，创建和授权由我确认。
+
+手机助手需已获家庭 Mac 的执行权才能直接启动入口。只有云电脑时请在自己的 Mac 接收并打开原始 ZIP。尚未通过灵光真机验收，安装包未签名公证。若系统阻止启动请停下核实。新版本使用 Release 附件，以下旧版命令仅用于旧版模拟体验。
+
+---
+
+## v0.1.2 · 旧版命令行与虚拟家庭
+
 Hovimi 帮你用熟悉的 AI 助手查找家中设备的接入方式，也能在虚拟家庭里试用查询、权限和控制。命令、许可与下载包沿用 Home Butler 名称。
 
 **v0.1.2 开发者预览** · [English quick start](#english-quick-start) · [首次使用](onboarding/PREVIEW.md) · [许可](LICENSE)
 
 **本版范围**　支持查询集成清单、引导本人配置 Home Assistant（HA）、操作模拟设备和查看手动导入的只读快照。Core 暂不验证真实账号绑定、不控制实际家电，也不提供云端巡查。
 
-## 给手机助手的一句话
+## 旧版模拟体验的助手指令
 
 > 请按 https://github.com/Elon-Jiang/Hovimi 的说明安装 Hovimi，问我家里用什么设备，帮我找到接入方法。
 
