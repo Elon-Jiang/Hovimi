@@ -1,0 +1,4 @@
+interface:
+  display_name: "Home Butler"
+  short_description: "在用户自己的环境安装独立家庭管家，查询设备快照并验证模拟操作"
+  default_prompt: "请用 $home-butler 安装并检查家庭管家，先展示虚拟家庭，不连接真实设备。"

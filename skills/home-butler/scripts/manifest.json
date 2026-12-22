@@ -1,0 +1,9 @@
+{
+  "product": "home-butler/standalone-v1",
+  "version": "0.1.0",
+  "files": {
+    "engine.py": "53d6550ed41e3627abc65faf39e451bb73c8a62cd1febcab37421e84437a4745",
+    "hb": "e71d7492bafd25e5482a58f55156fbe98c6583fdac029bfbf2887bcc282c5783",
+    "manage.py": "97794682e3bafdbdedd53ef36fd53b63c565e7c9c50625d711eb111aba34e036"
+  }
+}

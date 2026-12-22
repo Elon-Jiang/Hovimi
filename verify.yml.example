@@ -1,0 +1,32 @@
+name: Verify developer preview
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Build the offline Core and licensed preview
+        run: |
+          python3 -B benchmarks/standalone/build.py
+          python3 -B onboarding/build.py
+          git diff --exit-code -- skills/home-butler/scripts/manifest.json
+      - name: Verify accepted files, local install and opt-in flows
+        run: |
+          python3 -B - <<'PY'
+          import unittest
+          tests = unittest.defaultTestLoader.discover("tests", pattern="onboarding*_test.py")
+          result = unittest.TextTestRunner(verbosity=2).run(tests)
+          if not result.wasSuccessful() or result.skipped or not result.testsRun:
+              raise SystemExit(1)
+          PY

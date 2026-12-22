@@ -1,0 +1,14 @@
+.DS_Store
+*.log
+*.pyc
+__pycache__/
+.venv/
+.env*
+.ruff_cache/
+.home-butler/
+.home-butler-preview/
+.home-butler-collector/
+*.sqlite3*
+/benchmarks/standalone/home-butler.zip
+/benchmarks/standalone/SHA256SUMS
+/onboarding/dist/

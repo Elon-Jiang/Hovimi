@@ -1,0 +1,80 @@
+Home Butler 非商业许可 1.0
+Home Butler Noncommercial License 1.0
+LicenseRef-Home-Butler-Noncommercial-1.0
+
+一、适用范围
+
+本许可适用于 Home Butler 发布物中由相应权利人以本许可提供的代码、脚本、
+文档及示例，以下统称“本软件”。许可人是对相应部分有权授予本许可的权利人。
+各权利人保留其著作权。第三方组件、外部服务、商标、家庭数据和未发布的内部
+材料不在授权范围内。法律已经允许或禁止限制的行为不受本许可限制。
+
+二、个人和家庭永久免费
+
+只要遵守本许可，许可人授予你全球范围、非独占、永久、免许可费的权利，
+允许你为下列非商业目的运行、复制、研究、修改本软件、创建衍生作品，以及按
+第三条向他人免费提供副本。个人和家庭的非商业使用永久免费，无需购买订阅、
+登记设备或提供使用统计。后续版本改变条款不撤销已按本许可授予的权利。
+
+允许的用途包括个人和家庭日常生活中的自用、自托管、自动化、无人值守和
+委托个人 AI 助手调用，以及非商业学习、研究、测试、社区协作和无偿帮助他人。
+你为自己或家庭购买通用硬件、AI 助手、模型 API、云主机或网络服务，不会仅因
+向第三方付费而失去上述权利。第三方费用由你承担。
+
+允许独立撰写使用心得、教学、测评及分享官方链接。仅因发布平台显示一般性
+广告，不将独立分享视为商业化本软件。此项不授权把本软件作为收费课程交付物、
+受托商业演示、付费服务或商品的一部分提供。
+
+三、修改和分享
+
+免费分享原版、修改版或其部分时，须保留适用的版权、归属和许可声明，随附
+完整的本许可和相应第三方声明，标明已作的修改。接收者对来自本软件的部分
+依本许可直接取得授权。不得冒称官方版本或暗示获得官方背书。不得通过重新
+包装、拆分、换名或另加条款，授予他人超出本许可范围的权利。
+
+四、商业使用须事先另获书面授权
+
+未经有权授权的权利人事先书面许可，不得将本软件或基于它修改、衍生的部分
+用于经营、营利或为第三方提供商业利益。商业使用包括但不限于
+
+  • 在企业业务、商业门店、经营性住宿或出租管理中运行本软件。
+  • 收费为他人安装、部署、配置、代管、维护本软件，或销售副本、修改版。
+  • 将本软件嵌入商业应用、AI 平台或硬件，预装销售、贴牌或捆绑交付。
+  • 将本软件作为托管服务、订阅服务、收费接口，或用于商业产品的免费增值功能。
+
+商业目的以实际用途判断。未向最终用户单独收费，不当然取得商业授权。
+家庭用户借助通用工具自行调用本软件的许可，不延伸到平台将本软件集成为
+自身商业功能的行为。商业授权以双方另行书面约定为准，范围仅及授权方有权
+许可的部分。购买支持、订阅或第三方服务本身不授予商业使用权。
+
+五、第三方和贡献
+
+使用 Home Assistant、厂商集成、API、模型或平台时，须另行遵守对应条款并取得
+必要授权。本许可不授予访问他人家庭、设备、账号或数据的权利。贡献者保留
+其权利。提交或接受贡献本身不会自动授予项目方将该贡献作商业再许可的权利。
+
+六、期限、责任和保留权利
+
+如违反本许可，应停止未经许可的使用和分发。未在收到权利人书面通知后三十日
+内纠正的，本许可对违约方终止。纠正期内不产生任何商业授权。终止不影响
+其他合规接收者直接取得的许可。未明确授予的权利由相应权利人保留。
+
+在适用法律允许的范围内，本软件按现状提供，不保证适合特定用途、持续运行、
+准确或无故障。使用者应自行核实设备状态、设置权限并备份数据。在适用法律
+允许的范围内，权利人和贡献者不对使用或无法使用本软件导致的损失承担责任。
+本条不排除或限制依法不得排除或限制的责任。
+
+中文为本许可的正式文本。英文说明仅供理解。
+
+English summary (non-binding)
+
+Home Butler is source-available. Personal and household noncommercial use of
+versions under this license is free forever, including self-hosting and use
+through paid general-purpose AI assistants or cloud infrastructure. Noncommercial
+study, modification and free redistribution are allowed subject to the terms
+above. Keep notices, include this license and identify modifications.
+Commercial use, including business operations, paid deployment, managed
+services, resale, OEM bundling and incorporation into commercial AI platforms,
+requires prior separate written authorization from the relevant rights holders.
+This grant does not cover third-party services or integrations. The software is
+provided as is, subject to applicable law. The Chinese text controls.
