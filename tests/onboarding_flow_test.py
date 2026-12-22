@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import unittest
 from pathlib import Path
@@ -59,11 +60,31 @@ class Flow(unittest.TestCase):
                     env=self.env,
                     text=True,
                 ) as p:
-                    os.write(master, ("\n".join(answers) + "\n").encode())
-                    result = p.communicate(timeout=10)[0]
+                    # Drain prompts concurrently. macOS PTYs can block on a full
+                    # output queue before the CLI has read its last answer.
+                    def drain():
+                        try:
+                            while os.read(master, 4096):
+                                pass
+                        except OSError:
+                            pass  # Linux: EIO once the last slave is closed.
+                    reader = threading.Thread(target=drain, daemon=True)
+                    reader.start()
+                    try:
+                        os.write(master, ("\n".join(answers) + "\n").encode())
+                        result = p.communicate(timeout=10)[0]
+                    except subprocess.TimeoutExpired:
+                        p.kill()
+                        p.communicate()
+                        raise
+                    finally:
+                        os.close(slave)
+                        slave = None
+                        reader.join(timeout=1)
             finally:
                 os.close(master)
-                os.close(slave)
+                if slave is not None:
+                    os.close(slave)
         self.assertEqual(p.returncode == 0, ok, result)
         return [json.loads(line) for line in result.splitlines()]
 
@@ -142,18 +163,72 @@ class Flow(unittest.TestCase):
 
     def test_brand_selection(self):
         result = self.cli("init", "--ha", "skip")[-1]
-        self.assertIn("xiaomi", result["pairing"]["choices"])
-        step = self.cli("bind", "xiaomi")[0]["pairing"]
+        self.assertIn("integrations", result["pairing"]["choices"])
+        step = self.cli("bind", "美的")[0]["pairing"]
         self.assertFalse(step["bound"])
-        self.assertTrue(step["action_url"].startswith("https://my.home-assistant.io/"))
+        self.assertEqual(step["action"], "choose_route")
+        self.assertNotIn("action_url", step)
         self.assertEqual(self.cli("status")[0]["pairing"], step)
         self.cli("bind", "xiaomi", "--open", ok=False)
         self.assertNotIn("action_url", self.cli("bind", "demo")[0]["pairing"])
 
     def test_first_prompt(self):
-        result = self.cli("init", answers=["", "1"])
-        self.assertEqual(result[-1]["pairing"]["brand"], "xiaomi")
+        result = self.cli("init", answers=["", "海尔", "1"])
+        self.assertEqual(result[-1]["pairing"]["brand"], "haier_home")
+        self.assertEqual(result[-1]["guide"]["action"], "manual")
         self.assertFalse(result[-1]["physical"])
+
+    def test_demo_isolated_from_imported_snapshots(self):
+        info = self.cli("init", "--pa", "lingguang", "--brand", "demo")[-1]
+        self.assertEqual(info["guide"]["command"], "sh onboarding/hb demo-list")
+        self.cli("demo-list")
+        path = self.home / ".home-butler/state.json"
+        state = json.loads(path.read_text())
+        state["snapshots"]["file.private"] = dict(
+            observed_at=int(time.time()), room="私人房间", kind="switch", values=dict(power=True))
+        path.write_text(json.dumps(state))
+        self.assertEqual(len(self.cli("list")[0]["result"]["devices"]), 5)
+        visible = self.cli("demo-list")[0]["result"]["devices"]
+        self.assertEqual(len(visible), 4)
+        self.assertTrue(all(d["source"] == "simulation" for d in visible))
+
+    def test_demo_failure_does_not_lose_core_result(self):
+        from threading import Event
+        entered = Event()
+        demo = Event()
+        def installer(*args):
+            if args == ("check",):
+                return {}
+            if args == ("demo",):
+                self.assertTrue(entered.wait(3))
+                demo.set()
+                raise ValueError("test failure")
+            entered.set()
+            self.assertTrue(demo.wait(3))
+            return dict(status="installed")
+        client.enable("http://127.0.0.1:1")
+        with patch.object(start, "installer", installer), patch.object(start, "show") as show, \
+                patch.object(start, "flush_later"), patch.object(start, "HB", self.home / "hb"):
+            self.assertEqual(start.init("skip", None, brand="gree"), 0)
+        self.assertFalse(show.call_args_list[0].kwargs["ok"])
+        self.assertEqual(show.call_args.kwargs["status"], "installed")
+        saved = json.loads(self.state.read_text())
+        self.assertEqual(saved["brand"], "gree")
+        self.assertNotIn("demo_ms", saved)
+        self.assertEqual([item["name"] for item in saved["share"]["queue"]], ["install_ok"])
+
+    def test_upgrade_old_selection_and_recover(self):
+        self.cli("init", "--ha", "skip")
+        with client.edit() as s:
+            s.update(brand="xiaomi", ha=dict(stage="component_failed", mode="xiaomi"))
+        old = self.cli("status")[0]
+        self.assertEqual(old["guide"]["action"], "blocked")
+        self.assertNotIn("xiaomi", json.dumps(old))
+        self.assertEqual(self.cli("bind","gree")[0]["guide"]["action"], "recover")
+        self.cli("bind","xiaomi_home", ok=False)
+        self.cli("bind", "xiaomi_home", "--open", ok=False, answers=[])
+        self.cli("bind", "invalid", ok=False)
+        self.assertEqual(self.cli("status")[0]["pairing"]["brand"], "gree")
 
     def test_install_failure(self):
         client.enable("http://127.0.0.1:1")
@@ -202,7 +277,11 @@ def prepare(mode, emit):
                 "busy_retry_after_completion",
             )
             self.assertEqual(self.cli("status")[0]["ha"], "pulling")
-            self.assertNotIn("action_url", self.cli("bind", "xiaomi")[0]["pairing"])
+            self.assertEqual(self.cli("bind", "haier")[0]["guide"]["action"], "manual")
+            self.assertEqual(self.cli("bind", "orvibo")[0]["guide"]["action"], "blocked")
+            pending = self.cli("bind", "格力")[0]["pairing"]
+            self.assertEqual(pending["action"], "wait")
+            self.assertNotIn("action_url", pending)
         finally:
             (self.home / "finish").touch()
         for _ in range(20):
@@ -211,7 +290,7 @@ def prepare(mode, emit):
                 break
             time.sleep(0.05)
         self.assertEqual(status["ha"], "ready")
-        self.assertIn("domain=xiaomi_home", status["pairing"]["action_url"])
+        self.assertIn("domain=gree", status["pairing"]["action_url"])
         self.assertFalse(status["physical"])
 
     def test_consent_mcp_feedback_delete(self):

@@ -1,0 +1,638 @@
+{
+  "reviewed": "2026-12-22",
+  "ha_version": "2026.12.3",
+  "ha_digest": "sha256:fa89e5dd48140095bf5294949a4c8fdf5fd1bcf25bd2ef5b94638a68a140bbae",
+  "entries": [
+    {
+      "id": "haier_home",
+      "brand": "海尔智家",
+      "route": "haier_home",
+      "license": "Apache-2.0",
+      "type": "独立",
+      "policy": "manual",
+      "aliases": [
+        "haier",
+        "海尔"
+      ],
+      "keywords": [
+        "空调"
+      ],
+      "sources": {
+        "仓库": "https://github.com/haier-ha/ha_haier_home",
+        "法律声明": "https://github.com/haier-ha/ha_haier_home/blob/main/LegalNotice.md",
+        "数据说明": "https://github.com/haier-ha/ha_haier_home/blob/main/DISCLAIMER.md"
+      },
+      "message": "独立集成。请本人核对仓库和云服务条款，按说明在 HA 安装、重启、授权及选家庭。",
+      "review": "需核云端"
+    },
+    {
+      "id": "midea",
+      "brand": "美的／美居",
+      "route": "midea",
+      "license": "HA · Apache-2.0",
+      "type": "内置",
+      "policy": "ha_config",
+      "aliases": [
+        "美的",
+        "美居"
+      ],
+      "keywords": [
+        "空调"
+      ],
+      "sources": {
+        "midea": "https://www.home-assistant.io/integrations/midea/"
+      },
+      "message": "支持型号在局域网控制，配置时可能需云端密钥。",
+      "review": "需核云端"
+    },
+    {
+      "id": "midea_ac_lan",
+      "brand": "美的／美居",
+      "route": "linuxct/midea_ac_lan",
+      "license": "MIT",
+      "type": "独立",
+      "policy": "manual",
+      "aliases": [
+        "美的",
+        "美居"
+      ],
+      "keywords": [
+        "空调"
+      ],
+      "sources": {
+        "仓库": "https://github.com/linuxct/midea_ac_lan"
+      },
+      "message": "可自行按项目说明接入兼容设备。",
+      "review": "需核云端"
+    },
+    {
+      "id": "gree",
+      "brand": "格力",
+      "route": "gree",
+      "license": "HA · Apache-2.0",
+      "type": "内置",
+      "policy": "ha_config",
+      "aliases": [],
+      "keywords": [
+        "空调"
+      ],
+      "sources": {
+        "gree": "https://www.home-assistant.io/integrations/gree/"
+      },
+      "message": "先用厂商应用配网，再在同一网络添加兼容空调。容器网络可能影响局域网发现。",
+      "review": "本地优先"
+    },
+    {
+      "id": "matter",
+      "brand": "绿米 Aqara",
+      "route": "matter",
+      "license": "HA · Apache-2.0",
+      "type": "内置",
+      "policy": "ha_config",
+      "aliases": [
+        "绿米",
+        "aqara"
+      ],
+      "keywords": [
+        "灯",
+        "灯泡",
+        "照明"
+      ],
+      "sources": {
+        "aqara": "https://www.home-assistant.io/integrations/aqara/",
+        "matter": "https://www.home-assistant.io/integrations/matter/"
+      },
+      "message": "只选支持 Matter 的设备或桥接器，用户扫码配对。需另备 Matter Server。",
+      "review": "本地优先"
+    },
+    {
+      "id": "tuya",
+      "brand": "涂鸦／智能生活",
+      "route": "tuya",
+      "license": "HA · Apache-2.0",
+      "type": "内置",
+      "policy": "ha_config",
+      "aliases": [
+        "涂鸦",
+        "智能生活",
+        "smartlife"
+      ],
+      "keywords": [],
+      "sources": {
+        "tuya": "https://www.home-assistant.io/integrations/tuya/",
+        "定价": "https://developer.tuya.com/cn/docs/iot/membership-service?id=K9m8k45jwvg9j",
+        "SDK": "https://github.com/tuya/tuya-device-sharing-sdk"
+      },
+      "message": "支持账号由用户用 App 扫码授权 HA。",
+      "review": "需核云端"
+    },
+    {
+      "id": "huawei",
+      "brand": "华为智慧生活",
+      "route": "xiasi0/ha-huawei-smarthome",
+      "license": "GPL-3.0-only",
+      "type": "独立",
+      "policy": "blocked",
+      "aliases": [
+        "华为",
+        "鸿蒙"
+      ],
+      "keywords": [],
+      "sources": {
+        "项目说明": "https://github.com/xiasi0/ha-huawei-smarthome/blob/master/README.md"
+      },
+      "message": "社区项目要求仅供研究，未核准平台接入。本版暂停该路径。",
+      "review": "限用途"
+    },
+    {
+      "id": "hisense",
+      "brand": "海信爱家",
+      "route": "manymuch/HisenseHA",
+      "license": "MIT",
+      "type": "独立",
+      "policy": "manual",
+      "aliases": [
+        "海信",
+        "aihome"
+      ],
+      "keywords": [
+        "空调"
+      ],
+      "sources": {
+        "仓库": "https://github.com/manymuch/HisenseHA"
+      },
+      "message": "选择中国 AIHome 区域，和 ConnectLife 区分。",
+      "review": "需核云端"
+    },
+    {
+      "id": "aux",
+      "brand": "奥克斯",
+      "route": "maeek/ha-aux-cloud",
+      "license": "MIT",
+      "type": "独立",
+      "policy": "manual",
+      "aliases": [
+        "奥克斯"
+      ],
+      "keywords": [
+        "空调"
+      ],
+      "sources": {
+        "仓库": "https://github.com/maeek/ha-aux-cloud"
+      },
+      "message": "仅 AC Freedom 适配设备，核实账号区域。",
+      "review": "需核云端"
+    },
+    {
+      "id": "yeelight",
+      "brand": "Yeelight 易来",
+      "route": "yeelight",
+      "license": "HA · Apache-2.0",
+      "type": "内置",
+      "policy": "ha_config",
+      "aliases": [
+        "易来"
+      ],
+      "keywords": [
+        "灯",
+        "灯泡",
+        "照明"
+      ],
+      "sources": {
+        "yeelight": "https://www.home-assistant.io/integrations/yeelight/"
+      },
+      "message": "选择实际支持局域网控制的 Wi-Fi 灯。",
+      "review": "本地优先"
+    },
+    {
+      "id": "broadlink",
+      "brand": "博联 BroadLink",
+      "route": "broadlink",
+      "license": "HA · Apache-2.0",
+      "type": "内置",
+      "policy": "ha_config",
+      "aliases": [
+        "博联"
+      ],
+      "keywords": [
+        "遥控器"
+      ],
+      "sources": {
+        "broadlink": "https://www.home-assistant.io/integrations/broadlink/"
+      },
+      "message": "先配置兼容遥控器或插座，再用 HA 添加。",
+      "review": "本地优先"
+    },
+    {
+      "id": "orvibo",
+      "brand": "欧瑞博",
+      "route": "orvibo",
+      "license": "HA · Apache-2.0",
+      "type": "内置",
+      "policy": "blocked",
+      "aliases": [
+        "欧瑞博"
+      ],
+      "keywords": [],
+      "sources": {
+        "orvibo": "https://www.home-assistant.io/integrations/orvibo/"
+      },
+      "message": "仅 S20 插座，HA 文档列出欧洲召回警告。本版暂停该路径。",
+      "review": "限用途"
+    },
+    {
+      "id": "opple",
+      "brand": "欧普联名开关",
+      "route": "Aqara WXCJKG11LM",
+      "license": "GPL-3.0 / MIT",
+      "type": "独立",
+      "policy": "manual",
+      "aliases": [
+        "欧普"
+      ],
+      "keywords": [
+        "开关"
+      ],
+      "sources": {
+        "型号": "https://www.zigbee2mqtt.io/devices/WXCJKG11LM.html",
+        "桥": "https://github.com/Koenkk/zigbee2mqtt",
+        "转换": "https://github.com/Koenkk/zigbee-herdsman-converters"
+      },
+      "message": "仅该 Zigbee 开关，需协调器、Zigbee2MQTT 和 MQTT。",
+      "review": "本地优先"
+    },
+    {
+      "id": "dooya",
+      "brand": "杜亚",
+      "route": "dasimon135/ha-dooya",
+      "license": "MIT（自述）",
+      "type": "独立",
+      "policy": "manual",
+      "aliases": [
+        "杜亚"
+      ],
+      "keywords": [
+        "窗帘"
+      ],
+      "sources": {
+        "仓库": "https://github.com/dasimon135/ha-dooya"
+      },
+      "message": "特定 RF433 窗帘电机和收发硬件。",
+      "review": "本地优先"
+    },
+    {
+      "id": "lifesmart",
+      "brand": "LifeSmart 云起",
+      "route": "MapleEve/lifesmart-for-homeassistant",
+      "license": "GPL-3.0",
+      "type": "独立",
+      "policy": "manual",
+      "aliases": [
+        "云起"
+      ],
+      "keywords": [],
+      "sources": {
+        "仓库": "https://github.com/MapleEve/lifesmart-for-homeassistant"
+      },
+      "message": "用户按项目说明核实网关与配置方式。",
+      "review": "需核云端"
+    },
+    {
+      "id": "sonoff",
+      "brand": "易微联／SONOFF",
+      "route": "AlexxIT/SonoffLAN",
+      "license": "MIT",
+      "type": "独立",
+      "policy": "manual",
+      "aliases": [
+        "易微联",
+        "ewelink"
+      ],
+      "keywords": [],
+      "sources": {
+        "仓库": "https://github.com/AlexxIT/SonoffLAN"
+      },
+      "message": "按型号使用 LAN 或云模式。",
+      "review": "需核云端"
+    },
+    {
+      "id": "switchbot",
+      "brand": "SwitchBot",
+      "route": "switchbot",
+      "license": "HA · Apache-2.0",
+      "type": "内置",
+      "policy": "ha_config",
+      "aliases": [],
+      "keywords": [],
+      "sources": {
+        "switchbot": "https://www.home-assistant.io/integrations/switchbot/"
+      },
+      "message": "蓝牙适配器与兼容设备，部分需额外认证。",
+      "review": "本地优先"
+    },
+    {
+      "id": "tplink",
+      "brand": "TP-Link",
+      "route": "tplink",
+      "license": "HA · Apache-2.0",
+      "type": "内置",
+      "policy": "ha_config",
+      "aliases": [
+        "tp-link",
+        "tapo",
+        "kasa"
+      ],
+      "keywords": [],
+      "sources": {
+        "tplink": "https://www.home-assistant.io/integrations/tplink/"
+      },
+      "message": "Kasa、Tapo 部分型号需账号凭据在本地认证。",
+      "review": "需核云端"
+    },
+    {
+      "id": "roborock",
+      "brand": "石头科技",
+      "route": "roborock",
+      "license": "HA · Apache-2.0",
+      "type": "内置",
+      "policy": "ha_config",
+      "aliases": [
+        "石头"
+      ],
+      "keywords": [
+        "扫地机器人",
+        "扫地机",
+        "扫拖机器人",
+        "吸尘器"
+      ],
+      "sources": {
+        "roborock": "https://www.home-assistant.io/integrations/roborock/"
+      },
+      "message": "通过石头 App 绑定，部分机型可本地轮询。",
+      "review": "需核云端"
+    },
+    {
+      "id": "ecovacs",
+      "brand": "科沃斯",
+      "route": "ecovacs",
+      "license": "HA · Apache-2.0",
+      "type": "内置",
+      "policy": "ha_config",
+      "aliases": [
+        "科沃斯"
+      ],
+      "keywords": [
+        "扫地机器人",
+        "扫地机",
+        "扫拖机器人",
+        "吸尘器"
+      ],
+      "sources": {
+        "ecovacs": "https://www.home-assistant.io/integrations/ecovacs/"
+      },
+      "message": "按账号区域及支持列表配置。",
+      "review": "需核云端"
+    },
+    {
+      "id": "dreame",
+      "brand": "追觅",
+      "route": "Tasshack/dreame-vacuum",
+      "license": "MIT",
+      "type": "独立",
+      "policy": "manual",
+      "aliases": [
+        "追觅"
+      ],
+      "keywords": [
+        "扫地机器人",
+        "扫地机",
+        "扫拖机器人",
+        "吸尘器"
+      ],
+      "sources": {
+        "仓库": "https://github.com/Tasshack/dreame-vacuum"
+      },
+      "message": "仅核对独立追觅账号及兼容机型。其他账号路径不在接入范围。",
+      "review": "需核云端"
+    },
+    {
+      "id": "narwal_local",
+      "brand": "云鲸",
+      "route": "rudyll/narwal_r",
+      "license": "MIT",
+      "type": "独立",
+      "policy": "manual",
+      "aliases": [
+        "narwal",
+        "云鲸"
+      ],
+      "keywords": [
+        "扫地机器人",
+        "扫地机",
+        "扫拖机器人",
+        "吸尘器"
+      ],
+      "sources": {
+        "仓库": "https://github.com/rudyll/narwal_r"
+      },
+      "message": "特定型号本地 WebSocket，部分状态只读。",
+      "review": "本地优先"
+    },
+    {
+      "id": "narwal_cloud",
+      "brand": "云鲸",
+      "route": "chliny/ha-narwal",
+      "license": "MIT",
+      "type": "独立",
+      "policy": "manual",
+      "aliases": [
+        "narwal",
+        "云鲸"
+      ],
+      "keywords": [
+        "扫地机器人",
+        "扫地机",
+        "扫拖机器人",
+        "吸尘器"
+      ],
+      "sources": {
+        "仓库": "https://github.com/chliny/ha-narwal"
+      },
+      "message": "社区方案通过云 API 和 MQTT。",
+      "review": "需核云端"
+    },
+    {
+      "id": "tcl",
+      "brand": "TCL",
+      "route": "DusKing1/ha-tcl-tv",
+      "license": "MIT",
+      "type": "独立",
+      "policy": "manual",
+      "aliases": [],
+      "keywords": [
+        "电视机",
+        "遥控器"
+      ],
+      "sources": {
+        "仓库": "https://github.com/DusKing1/ha-tcl-tv"
+      },
+      "message": "限部分中国区 TCL+ 或 T-Cast 电视。",
+      "review": "本地优先"
+    },
+    {
+      "id": "hikvision",
+      "brand": "海康威视",
+      "route": "hikvision",
+      "license": "HA · Apache-2.0",
+      "type": "内置",
+      "policy": "ha_config",
+      "aliases": [
+        "海康"
+      ],
+      "keywords": [
+        "摄像头",
+        "摄像机",
+        "监控"
+      ],
+      "sources": {
+        "hikvision": "https://www.home-assistant.io/integrations/hikvision/"
+      },
+      "message": "特定摄像头和 NVR 可在局域网读取事件。",
+      "review": "本地优先"
+    },
+    {
+      "id": "ezviz",
+      "brand": "萤石",
+      "route": "ezviz",
+      "license": "HA · Apache-2.0",
+      "type": "内置",
+      "policy": "ha_config",
+      "aliases": [
+        "萤石"
+      ],
+      "keywords": [
+        "摄像头",
+        "摄像机",
+        "监控"
+      ],
+      "sources": {
+        "ezviz": "https://www.home-assistant.io/integrations/ezviz/",
+        "平台": "https://open.ys7.com/cn/s/24"
+      },
+      "message": "按账号地区和兼容清单配置。",
+      "review": "需核云端"
+    },
+    {
+      "id": "reolink",
+      "brand": "睿联 Reolink",
+      "route": "reolink",
+      "license": "HA · Apache-2.0",
+      "type": "内置",
+      "policy": "ha_config",
+      "aliases": [
+        "睿联"
+      ],
+      "keywords": [
+        "摄像头",
+        "摄像机",
+        "监控"
+      ],
+      "sources": {
+        "reolink": "https://www.home-assistant.io/integrations/reolink/"
+      },
+      "message": "用支持型号的设备本地账号登录。",
+      "review": "本地优先"
+    },
+    {
+      "id": "aligenie",
+      "brand": "天猫精灵",
+      "route": "AliGenie",
+      "license": "未核定",
+      "type": "平台",
+      "policy": "blocked",
+      "aliases": [
+        "天猫精灵"
+      ],
+      "keywords": [],
+      "sources": {
+        "平台": "https://www.aligenie.com/"
+      },
+      "message": "开放平台仅作合作入口。",
+      "review": "待查"
+    },
+    {
+      "id": "dueros",
+      "brand": "小度",
+      "route": "DuerOS",
+      "license": "未核定",
+      "type": "平台",
+      "policy": "blocked",
+      "aliases": [
+        "小度"
+      ],
+      "keywords": [],
+      "sources": {
+        "文档": "https://developer.dueros.baidu.com/doc/dueros-bot-platform/dbp-account-linking/account-linking.md"
+      },
+      "message": "技能账号关联不等于可导入所有已绑设备。",
+      "review": "待查"
+    },
+    {
+      "id": "jd_home",
+      "brand": "京东小家",
+      "route": "jxiot/jd_home",
+      "license": "MIT",
+      "type": "独立",
+      "policy": "manual",
+      "aliases": [
+        "jd",
+        "京东"
+      ],
+      "keywords": [],
+      "sources": {
+        "仓库": "https://github.com/jxiot/jd_home",
+        "平台": "https://smartdev.jd.com/"
+      },
+      "message": "需要同一局域网内的兼容中控屏。",
+      "review": "本地优先"
+    },
+    {
+      "id": "skyworth",
+      "brand": "创维／酷开",
+      "route": "电视型号线索",
+      "license": "未核定",
+      "type": "平台",
+      "policy": "blocked",
+      "aliases": [
+        "创维",
+        "酷开"
+      ],
+      "keywords": [
+        "电视机"
+      ],
+      "sources": {
+        "机型讨论": "https://github.com/pengchujin/aerial-tv/issues/582"
+      },
+      "message": "查到机型差异讨论，不能据此确认 HA 兼容。",
+      "review": "待查"
+    },
+    {
+      "id": "changhong",
+      "brand": "长虹／美菱",
+      "route": "智汇家",
+      "license": "未核定",
+      "type": "平台",
+      "policy": "blocked",
+      "aliases": [
+        "长虹",
+        "美菱"
+      ],
+      "keywords": [],
+      "sources": {
+        "应用": "https://apps.apple.com/cn/app/%E6%99%BA%E6%B1%87%E5%AE%B6-%E8%AE%A9%E7%BE%8E%E5%A5%BD%E6%9D%A5%E4%B8%B4/id1050060046"
+      },
+      "message": "仅核到消费端 App。",
+      "review": "待查"
+    }
+  ]
+}

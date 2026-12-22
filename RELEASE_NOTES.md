@@ -1,12 +1,15 @@
-# Hovimi v0.1.1 · 开发者预览
+# Hovimi v0.1.2 · 开发者预览
 
-新安装后可选择米家、已有 HA 或虚拟家庭。在家庭主机执行 `sh onboarding/hb init`，选择 1 后后台准备 HA，仅向全新配置卷安装校验过的小米官方集成。再次选择 1 即可等待并打开米家配置。本人确认风险、地区后，配置 Playwright 与浏览器可自动打开小米登录，否则请点击 HA 中的登录链接。授权后请回到 HA 选择家庭。
+## 这版有什么变化
 
-已验证隔离容器写入及模拟浏览器跳转。真实账号回调和灵光手机端尚待实测，云电脑本机地址无法连接家庭 HA。详见 [首次使用](https://github.com/Elon-Jiang/Hovimi/blob/v0.1.1/onboarding/PREVIEW.md)。
+- 在家庭主机运行 `sh onboarding/hb init`，本人确认后，通用 Home Assistant（HA）与 Core 并行准备。等待中可以先查接入方式或体验虚拟家庭。
+- 用 `sh onboarding/hb integrations` 浏览 30 个品牌或生态的 32 条路径，包含待核项。用 `sh onboarding/hb plan gree yeelight` 比较多项，用 `sh onboarding/hb bind gree` 选择一条。示例 ID 可替换成清单返回的路径 ID。
+- 可打开的内置集成由本人继续在 HA 中配置。独立插件按清单提供自装说明或暂停。预览包不会额外下载安装第三方插件，不代替用户登录或同意条款。
+- 助手可按本轮能力返回按钮、链接或文字。手机要能访问家庭 HA，云电脑无法替用户访问家中网络。
 
-「虚拟家庭里哪些灯还亮着？」从这个问题开始，你可以离线查询四台模拟设备，给助手设置操作权限，批准或拒绝修改，再检查模拟结果。
+**升级提醒**　v0.1.1 用户请在新目录解压并改用新版脚本。已有 HA 配置、插件和数据会保留。清单仅供查找和选择，收录不代表兼容性验证、合作或商业授权。[首次使用](https://github.com/Elon-Jiang/Hovimi/blob/v0.1.2/onboarding/PREVIEW.md)
 
-**本次发布面向 macOS 和 Linux，需 Python 3.9+ 和 `sh`。** 无需模型密钥，也无需安装 Home Assistant（HA）。
+**本次发布面向 macOS 和 Linux，需 Python 3.9+ 和 `sh`。** 查目录和试用虚拟家庭无需模型密钥或 HA。
 
 ## 选择附件
 
@@ -23,7 +26,7 @@ cd home-butler-preview
 sh skills/home-butler/scripts/install.sh demo
 ```
 
-结果里的 `"lights_on": ["书房"]` 表示只有虚拟书房灯亮着。这个演示不写入用户目录。想继续试用，可执行 `sh onboarding/hb init --ha skip` 安装 Core，再运行 `sh onboarding/hb list`。
+结果里的 `"lights_on": ["书房"]` 表示只有虚拟书房灯亮着。这个演示不写入用户目录。想继续试用，可执行 `sh onboarding/hb init --ha skip` 安装 Core，再运行 `sh onboarding/hb demo-list`。
 
 ## 试用范围
 
@@ -37,4 +40,4 @@ sh skills/home-butler/scripts/install.sh demo
 
 Verify `home-butler-preview.zip` against a trusted copy of `SHA256SUMS`. Unpack it and run the two commands above on macOS or Linux with Python 3.9+ and `sh`. The offline demo runs without installation. Only the simulated study light is on. For source, builds and tests, choose `home-butler-source.zip`.
 
-This preview supports simulated actions and read-only snapshots. Optional Home Assistant setup checks the local web page. There is no live device control, Core account sync or hosted monitoring. Usage sharing is off by default. Personal and household noncommercial use is permanently free under the included license. Commercial use requires separate written permission.
+This preview supports simulated actions and read-only snapshots. Home Assistant setup can run alongside Core installation. Browse setup guidance with `sh onboarding/hb integrations`. Hovimi does not preinstall third-party plugins or remove existing ones. There is no live device control, Core account sync or hosted monitoring. Usage sharing is off by default. Personal and household noncommercial use is permanently free under the included license. Commercial use requires separate written permission.

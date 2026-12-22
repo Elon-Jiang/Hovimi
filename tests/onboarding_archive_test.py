@@ -17,7 +17,7 @@ EXPECTED = (
     | {"README.md", "SKILL.md"}
     | {
         "onboarding/" + part
-        for part in ("hb", "client.py", "feedback_fields.py", "start.py", "ha.py", "pair.py")
+        for part in ("hb", "client.py", "feedback_fields.py", "start.py", "ha.py", "integrations.json", "pair.py", "pa_adapter.py")
     }
     | {
         "skills/home-butler/" + part
@@ -49,6 +49,10 @@ def smoke(blob, rounds=1):
                     and ".." not in n
                     and not n.endswith(("collector.py", "report.py", "sqlite3"))
                 )
+            for n in names:
+                content = z.read(n).decode("utf-8").casefold()
+                for forbidden in ("xiaomi", "miio", "mijia", "miot_devices", "米家", "小米"):
+                    assert forbidden not in content, (n, forbidden)
             z.extractall(base)
         for i in range(rounds):
             home = base / ("试用者 " + str(i))
@@ -74,6 +78,14 @@ def smoke(blob, rounds=1):
                 "power"
             ]
             assert call("watch")[0]["ha"] == "skipped"
+            prompt = call("guide", "--pa", "lingguang", "--tools", "choices")[0]
+            assert prompt["guide"]["presentation"] == "choices"
+            assert call("bind", "demo", "--pa", "doubao")[0]["guide"]["action"] == "read_demo"
+            assert call("guide")[0]["pa"]["provider"] == "doubao"
+            assert call("integrations")[0]["count"] == 32
+            assert call("bind", "gree")[0]["guide"]["url"].endswith("domain=gree")
+            assert call("bind", "haier_home")[0]["guide"]["action"] == "manual"
+            assert call("bind", "orvibo")[0]["guide"]["action"] == "blocked"
             assert call("uninstall")[0]["removed"]
             samples.append([first["demo_ms"], last["core_ms"]])
     return samples

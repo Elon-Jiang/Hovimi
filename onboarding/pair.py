@@ -1,123 +1,161 @@
-"""Personal, local setup. Leave account, consent and callback handling to HA."""
+"""Read-only integration planner. Only an explicit owner action can open local HA."""
+from functools import lru_cache
 import hashlib
-import io
 import json
+from pathlib import Path
 import re
-import tempfile
-import time
-import urllib.request
 import webbrowser
-import zipfile
-from pathlib import Path, PurePosixPath
-from urllib.parse import urlsplit, parse_qs
 
 LOCAL = "http://127.0.0.1:8123"
-FLOW = LOCAL + "/config/integrations/dashboard/add?domain=xiaomi_home"
-MY = "https://my.home-assistant.io/redirect/config_flow_start/?domain=xiaomi_home"
-DOC = "https://github.com/XiaoMi/ha_xiaomi_home"
-ARCHIVE = DOC + "/releases/download/v0.5.0/xiaomi_home.zip"
-SHA = "fa093245846a1118c4b1d751dbe1e6298ceeccc66734ac830c062091e09496e3"
-MENU = {"xiaomi": "米家（小米）", "ha": "已有 Home Assistant", "demo": "先体验虚拟家庭"}
+MY = "https://my.home-assistant.io/"
+CATALOG = Path(__file__).with_name("integrations.json")
+# Review the projection from release/catalog.py before changing this pin.
+PIN = "1b52b16d14274fea1b7b50fbae04ae18bb8854acea4bc0b196193633c247cb25"
+MENU = {"integrations": "查找品牌或设备", "ha": "已有 Home Assistant", "demo": "先体验虚拟家庭"}
+READY = {"ready", "existing"}
+ERROR = "集成目录缺失或校验失败，请从可信来源重新获取预览包。仍可使用虚拟家庭。"
 
 
-def guide(brand, stage, busy):
-    data = dict(brand=brand, bound=False)
+@lru_cache(maxsize=1)
+def catalog():
+    try:
+        raw = CATALOG.read_bytes()
+    except OSError:
+        raise ValueError(ERROR) from None
+    if hashlib.sha256(raw).hexdigest() != PIN:
+        raise ValueError(ERROR)
+    return json.loads(raw)
+
+
+def rows():
+    return catalog()["entries"]
+
+
+def search(query=""):
+    term = query.strip().casefold()
+    named = [r for r in rows() if term in (n.casefold() for n in (r["brand"], *r["aliases"]))]
+    if named:
+        return named
+    return [
+        r for r in rows()
+        if any(term in s.casefold() for s in (
+            r["id"], r["brand"], r["route"], r["message"], *r["aliases"], *r["keywords"]
+        ))
+    ]
+
+
+def directory(query=""):
+    entries = search(query)
+    return dict(
+        reviewed=catalog()["reviewed"], ha_version=catalog()["ha_version"],
+        entries=entries, count=len(entries), brands=len({r["brand"] for r in entries}),
+        automatic_install=False, bound=False, physical=False,
+        message="请选择路径 ID，由本人完成配置。" if entries else "未收录，不能自动接入。",
+    )
+
+
+def matches(selection):
+    term = selection.strip().casefold()
+    # Exact IDs outrank display names. Never bind a fuzzy match.
+    for r in rows():
+        if term == r["id"]:
+            return [r]
+    return [r for r in rows() if term in
+            (s.casefold() for s in (r["brand"], r["route"], *r["aliases"]))]
+
+
+def resolve(selection):
+    key = selection.strip().casefold()
+    if key in MENU:
+        return key
+    found = matches(key)
+    if not found:
+        raise ValueError("未匹配到已审核路径。请用 sh onboarding/hb integrations 关键词 查询。")
+    if len(found) > 1:
+        return found[0]["brand"]
+    return found[0]["id"]
+
+
+def plan(selections):
+    """Resolve each independent request without opening a browser or writing state."""
+    entries = []
+    seen = set()
+    for name in selections:
+        try:
+            key = resolve(name)
+        except ValueError as exc:
+            entries.append(dict(action="blocked", message=str(exc), bound=False))
+            continue
+        if key not in seen:
+            seen.add(key)
+            entries.append(guide(key, "skipped", set(), mobile=True))
+    return dict(steps=entries, physical=False, bound=False, automatic_install=False)
+
+
+def config_url(domain, local):
+    if not re.fullmatch("[a-z][a-z0-9_]+", domain) or not any(
+        row["id"] == domain and row["policy"] == "ha_config" for row in rows()
+    ):
+        raise ValueError(ERROR)
+    if local:
+        return LOCAL + "/config/integrations/dashboard/add?domain=" + domain
+    return MY + "redirect/config_flow_start/?domain=" + domain
+
+
+def guide(brand, stage, busy, mobile=False):
+    data = dict(brand=brand, bound=False, automatic_install=False)
     if not brand:
-        return dict(**data, prompt="你家用哪个智能家居平台？", choices=MENU)
+        return dict(**data, action="choose_brand", prompt="想接入什么设备？可以直接说品牌，也可以先试用。",
+                    choices=MENU)
     if brand == "demo":
-        return dict(**data, message="当前为虚拟家庭", command="sh onboarding/hb list")
+        return dict(**data, action="read_demo", message="当前为虚拟家庭", command="sh onboarding/hb demo-list")
+    if brand == "integrations":
+        return dict(**data, action="ask_integration", message="请说品牌或设备类型，我会先查接入方式。",
+                    command="sh onboarding/hb integrations")
+
+    if brand != "ha":
+        try:
+            found = matches(brand)
+        except ValueError:
+            return dict(**data, action="blocked", message=ERROR)
+        if not found:
+            return dict(action="blocked", brand=None, bound=False, automatic_install=False,
+                        message="已保存的路径不再可用，请重新选择。")
+        if len(found) > 1:
+            return dict(**data, action="choose_route", message="有多条接入路径，请按设备或已有配置选择。",
+                        choices={r["id"]: r["route"] + " · " + r["message"] for r in found})
+        entry = found[0]
+        data["integration"] = entry
+        policy = entry["policy"]
+        if policy == "manual":
+            return dict(**data, action="manual", help=next(iter(entry["sources"].values())),
+                        message=entry["message"] + " 仅提供资料，请本人核实来源和条款。不会代装或登录。")
+        if policy != "ha_config":
+            data["integration"] = {k: v for k, v in entry.items() if k != "sources"}
+            return dict(**data, action="blocked", message=entry["message"] + " 当前不提供配置入口。")
+
     if stage in busy:
-        return dict(**data, message="后台正在准备 HA，可先体验虚拟设备",
-                    command="sh onboarding/hb watch")
+        return dict(**data, action="wait", command="sh onboarding/hb watch",
+                    message="HA 正在后台准备。已保留选择，可先体验虚拟设备。")
+    if stage not in READY and stage != "skipped":
+        return dict(**data, action="recover", message="请在家庭主机检查 HA 后重试。")
+    local = not mobile and stage in READY
     if brand == "ha":
-        return dict(**data, message="请本人在家庭主机打开 HA", action_url=LOCAL if stage in ("ready","existing") else "https://my.home-assistant.io/")
-    if stage in ("ready", "existing"):
-        return dict(**data, action_url=FLOW, command="sh onboarding/hb bind xiaomi --open",
-                    message="在家庭主机继续米家授权，首次请本人设置 HA、确认风险及地区。", help=DOC)
-    return dict(**data, action_url=MY, help=DOC,
-                message="已有家庭 HA 和 Xiaomi Home 可在能访问它的浏览器继续。否则请在家庭主机运行 sh onboarding/hb init 并选择 1。")
+        return dict(**data, action="open_ha", action_url=LOCAL if local else MY,
+                    message="请在能访问家庭主机的设备上打开自己的 HA。")
+    prompt = ("请在本机 HA 里确认配置。" if local else
+              "如已有可访问的家庭 HA，请本人打开配置。否则先在家庭主机运行初始化。")
+    domain = entry["id"]
+    return dict(**data, action="open_ha", action_url=config_url(domain, local),
+                message=entry["message"] + " " + prompt)
 
 
-def download():
-    with urllib.request.urlopen(ARCHIVE, timeout=40) as resp:
-        blob = resp.read(32 * 1024 * 1024 + 1)
-    if hashlib.sha256(blob).hexdigest() != SHA:
-        raise ValueError("小米集成校验失败，未安装")
-    with zipfile.ZipFile(io.BytesIO(blob)) as z:
-        if json.loads(z.read("manifest.json"))["domain"] != "xiaomi_home" or any(
-            PurePosixPath(n).is_absolute() or ".." in PurePosixPath(n).parts
-            for n in z.namelist()
-        ):
-            raise ValueError("小米集成结构不符合预期")
-    return blob
-
-
-def install(run, cid):
-    # Only before the first start, on a newly created empty volume.
-    with tempfile.TemporaryDirectory() as tmp:
-        root = Path(tmp) / "custom_components"
-        with zipfile.ZipFile(io.BytesIO(download())) as z:
-            z.extractall(root / "xiaomi_home")
-        run("container", "cp", str(root), cid + ":/config/", timeout=35)
-
-
-def official(url):
-    try:
-        u = urlsplit(url)
-        q = parse_qs(u.query)
-        return (u.scheme == "https" and u.netloc == "account.xiaomi.com"
-                and u.path == "/oauth2/authorize" and not u.fragment
-                and q.get("response_type") == ["code"] and len(q.get("state", [])) == 1
-                and len(q.get("client_id", [])) == 1 and len(q.get("redirect_uri", [])) == 1
-                and bool(re.fullmatch(r"http://homeassistant\.local:8123/api/webhook/[A-Za-z0-9_-]+", q["redirect_uri"][0])))
-    except (ValueError, TypeError, AttributeError):
-        return False
-
-
-def handoff(page):
-    # Only follow an official link rendered by the local HA configuration dialog.
-    if not page.url.startswith(LOCAL + "/config/integrations"):
-        return False
-    link = page.locator('a[href^="https://account.xiaomi.com/oauth2/authorize?"]:visible')
-    if link.count() != 1 or not official(link.get_attribute("href", timeout=1500)):
-        return False
-    link.click(timeout=3000)
-    return True
-
-
-def launch():
+def launch(selection):
+    """Do not take a URL from the caller, local state or a catalog source link."""
     import ha
+    found = matches(selection)
+    if len(found) != 1 or found[0]["policy"] != "ha_config":
+        raise ValueError("此路径不开放自动跳转")
     if ha._probe() != "ha":
-        raise ValueError("本机 HA 未响应，请先检查 HA")
-    try:
-        from playwright.sync_api import sync_playwright, Error
-    except ImportError:
-        return "native" if webbrowser.open(FLOW) else "manual"
-    opened = False
-    try:
-        with sync_playwright() as pw:
-            opts = dict(headless=False, args=[
-                "--host-resolver-rules=MAP homeassistant.local 127.0.0.1"
-            ])
-            try:
-                browser = pw.chromium.launch(**opts)
-            except Error:
-                browser = pw.chromium.launch(channel="chrome", **opts)
-            page = browser.new_page()
-            page.goto(FLOW, wait_until="commit")
-            opened = True
-            deadline = time.monotonic() + 600
-            clicked = False
-            resumed = False
-            while not page.is_closed() and browser.is_connected():
-                if not clicked and time.monotonic() < deadline:
-                    if page.url.startswith((LOCAL + "/lovelace", LOCAL + "/home")) and not resumed:
-                        resumed = True
-                        page.goto(FLOW, wait_until="commit")
-                    clicked = handoff(page)
-                page.wait_for_timeout(600)
-            return "closed"
-    except Error:
-        if opened:
-            return "closed"
-        return "native" if webbrowser.open(FLOW) else "manual"
+        raise ValueError("本机 HA 未响应，请先在家庭主机复查")
+    return webbrowser.open(config_url(found[0]["id"], True))

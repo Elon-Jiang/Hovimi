@@ -1,30 +1,50 @@
-# Home Butler v0.1.1 开发者预览 · 首次使用
+# Hovimi v0.1.2 · 首次使用
 
 **个人及家庭非商业使用永久免费。商业使用需事先另获书面授权。** [使用许可](../LICENSE) · [商业授权](../COMMERCIAL.md) · [第三方说明](../NOTICE.md) · [安全问题](../SECURITY.md)
 
-macOS 或 Linux，Python 3.9+，仅限单个受信系统账号。请先核实来源及 SHA-256，在新目录解压，保留整个解压目录。从包含 onboarding 的目录运行以下命令。
+## 在手机上试用
+
+如果助手能读取解压包并执行命令，可以说「按包里的 SKILL.md 安装 Hovimi，帮我找家里设备的接入方法」。只想体验时，可以直接问「虚拟家庭有哪些灯亮着？」。助手会根据本轮可用工具展示按钮、链接或文字提示。手机端还没有完成独立实测。
+
+云电脑只运行 Core 和查询向导。若收到 My Home Assistant 链接，请在能访问家庭主机的手机上确认目标实例，再由本人继续。不要把家庭服务端口开放到公网，也不要把密码、验证码、令牌或带授权参数的链接发给助手。当前版本不接收户型图自动回传，不操作真实设备。
+
+## 在家庭主机上开始
+
+需要 macOS 或 Linux、`sh`、Python 3.9+ 和单独的受信系统账号。核实来源和 SHA-256 后，解压到新目录，保留整个目录。在含 `onboarding/` 的目录执行。
 
 ```sh
 sh onboarding/hb init
-sh onboarding/hb list
-sh onboarding/hb status
 ```
 
-**首次选择**　输入 1 优先检查本机 HA，缺少时尝试用本地 Docker 安装。输入 2 只查已有实例。直接回车跳过。非交互环境默认跳过，明确选择 `init --ha existing` 才做页面检查。只体验 Core 可运行 `init --ha skip`。
+- **需要 Home Assistant（HA）**　本人选择允许安装后，程序先检查本机。缺少可用实例时，通过本地 Docker 在后台准备通用 HA，同时安装 Core。只想检测已有实例时选仅检查。
+- **只试虚拟家庭**　可跳过 HA，或直接运行 `sh onboarding/hb init --ha skip`。首次结果来自模拟设备。运行 `sh onboarding/hb demo-list` 可查看四台设备，初始只有虚拟书房灯亮着。只想离线演示一次可用 `sh skills/home-butler/scripts/install.sh demo`，无需安装。
+- **查看进度**　用 `sh onboarding/hb watch` 看后台进展，退出查看不会停止安装。`sh onboarding/hb status` 显示最近一次检查结果。非交互环境默认跳过 HA，在家庭主机可用 `sh onboarding/hb init --ha existing` 只检查已有实例。
 
-**米家**　交互式 init 选 1 时，HA 与 Core 并行准备。仅在新建容器和全新卷时下载[小米官方集成 v0.5.0](https://github.com/XiaoMi/ha_xiaomi_home/releases/tag/v0.5.0)，校验 SHA-256 后放入 HA。仅供个人在 HA 内使用，请先阅读[小米说明和许可](https://github.com/XiaoMi/ha_xiaomi_home)。已有 HA 不会被改写，缺少该集成时请按小米说明安装并重启 HA。
+## 选择集成
 
-品牌提示选 1 可在家庭主机等待 HA 并打开米家配置。首次由本人创建 HA 账号、确认风险与地区，登录只在 account.xiaomi.com 完成。回到 HA 选择家庭并提交。如首次设置后未返回配置，运行 `sh onboarding/hb bind xiaomi --open`。已有 HA 可先用 `sh onboarding/hb init --ha existing` 检测。HA 页面响应不代表集成加载完成或账号已绑定。
+HA 准备期间可以先查接入方式，也可以稍后再选。清单覆盖 30 个品牌或生态的 32 条路径，含尚待核实的条目。请按型号、区域和账号条件判断是否适用。
 
-自动打开小米登录链接需要当前 Python 隔离环境可用 Playwright 和 Chromium 或 Chrome。可先运行 `python3 -m venv .venv`、`. .venv/bin/activate`、`python3 -m pip install playwright` 和 `python3 -m playwright install chromium`。辅助窗口前十分钟只跟随本机 HA 米家配置中的指定官方链接，不填写表单。该窗口将 homeassistant.local 指向本机，完成前请保留窗口。无此依赖时用系统浏览器进入 HA，手动点登录链接，需自行确认 homeassistant.local:8123 指向自己的 HA，无法访问时停止授权。
+```sh
+sh onboarding/hb integrations
+sh onboarding/hb integrations gree
+sh onboarding/hb bind gree
+```
 
-手机助手可运行 `sh onboarding/hb bind xiaomi` 返回引导。云电脑无法用本机地址访问家中 HA。仅在手机能访问既有家庭 HA 及其小米回调地址时使用 My Home Assistant 链接。不要公开 HA 端口或把验证码、令牌和授权链接发给助手。品牌选择仅保存在本机，`bound: false` 表示本程序未验证绑定。
+第一条列出全部路径。第二条按关键词查找。第三条记下选择并返回下一步，示例中的 `gree` 是路径标识，可换成自己的选择。若同一品牌有多条路径，请明确具体路径。要一次比较多项，运行 `sh onboarding/hb plan gree yeelight`，只看步骤，不会安装或创建任务。已知选择时也可运行 `sh onboarding/hb init --ha skip --brand gree`，直接安装 Core 并看建议。
 
-第一条结果来自虚拟家庭，四台模拟设备里只有书房灯亮。先用 list、read 体验查询。后台准备 HA 时运行 `sh onboarding/hb watch` 查看阶段变化，退出查看不会停止后台任务。安装包内也保留原版 `sh skills/home-butler/scripts/install.sh demo`，单次离线体验无需安装，不写入用户目录。
+| 向导给出的建议 | 下一步 |
+| --- | --- |
+| HA 内置配置 | 等本机 HA 就绪后，由本人在家庭主机终端执行如 `sh onboarding/hb bind gree --open` 的命令，打开对应配置页。首次需先设置 HA 账号 |
+| 个人自行安装 | 核对来源、许可和适用条件，符合要求时由本人在自己的 HA 中操作 |
+| 暂停或待核实 | 当前不提供自动操作，可先体验虚拟家庭 |
 
-**HA 的范围**　只检查本机 http://127.0.0.1:8123 的页面。新装需受信的本地 Docker 环境，可能下载数 GB 镜像，创建容器 home-butler-ha 和卷 home-butler-ha-config。仅映射本机端口，HA 可独立联网或发现设备。镜像拉取等待上限 240 秒，页面等待约 100 秒。失败后先用 `sh onboarding/hb ha existing` 复查，需重试安装时运行 `sh onboarding/hb ha install` 并由本人确认。冲突时不覆盖已有实例。status 展示最近一次检查，不能证明当前在线。准备页面成功后请本人完成开户与配置。Core 不会同步真实设备。
+本版不额外预装第三方插件，不会清除 v0.1.1 留下的集成或配置。确认安装 HA 只允许准备 HA。第三方条款、账号登录及授权均由本人决定。打开配置页不能证明授权完成。`bound: false` 表示 Hovimi 没有确认绑定结果。目录中的名称仅供查找，收录不代表厂商合作、设备兼容或已获商业授权。
 
-**使用助手**　将支持本机标准输入输出的 MCP 客户端配置为命令 `/bin/sh`，参数为解压目录下 onboarding/hb 的绝对路径和 `mcp`。不要让助手代替你确认安装 HA、统计、反馈、回访或权限变更。[原版 Core 数据说明](../skills/home-butler/references/owner.md)中的离线范围仅适用于 Core。选择 HA 安装、启用统计或提交反馈时，新入口可按相应选择联网。
+## HA 与助手的访问范围
+
+Hovimi 只检查本机 `127.0.0.1:8123` 页面。新装可能下载数 GB 镜像，创建容器 `home-butler-ha` 和配置卷 `home-butler-ha-config`，只映射本机端口。HA 可独立联网、发现设备。镜像拉取等待上限 240 秒，页面等待约 100 秒。若失败，先用 `sh onboarding/hb ha existing` 复查，需要重试安装时运行 `sh onboarding/hb ha install` 并由本人确认。冲突时不会覆盖已有实例。
+
+如需本地 MCP，将支持标准输入输出的客户端配置为命令 `/bin/sh`，参数为解压目录下 `onboarding/hb` 的绝对路径和 `mcp`。不要让助手代替你确认安装 HA、统计、反馈、回访或权限变更。[原版 Core 数据说明](../skills/home-butler/references/owner.md)中的离线范围仅适用于 Core。选择 HA 安装、启用统计或提交反馈时，新入口可按相应选择联网。
 
 ## 可选统计与反馈
 

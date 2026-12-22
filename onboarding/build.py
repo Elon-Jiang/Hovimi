@@ -9,7 +9,7 @@ BASE = Path(__file__).resolve().parent
 ROOT = BASE.parent
 OFFLINE = ROOT / "benchmarks/standalone/home-butler.zip"
 PIN = "c8e5cd772ab1d3188b01de4f875719bd6314d1b750f0b57b04e81f08454af2d8"
-CLIENT = ("start.py", "client.py", "feedback_fields.py", "hb", "ha.py", "pair.py")
+CLIENT = ("start.py", "client.py", "feedback_fields.py", "hb", "ha.py", "integrations.json", "pair.py", "pa_adapter.py")
 TERMS = ("LICENSE", "COMMERCIAL.md", "NOTICE.md", "SECURITY.md")
 
 

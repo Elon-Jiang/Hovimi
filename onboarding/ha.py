@@ -247,8 +247,7 @@ def _free():
         raise _Stop("conflict")
 
 
-def _install(run, emit, probe, xiaomi=False):
-    fresh = False
+def _install(run, emit, probe):
     cid, state = _container(run)
     if state != "running":
         if probe != "free":
@@ -256,7 +255,6 @@ def _install(run, emit, probe, xiaomi=False):
         _free()
     if not cid:
         present = _volume(run)
-        fresh = not present
         if present:
             _verify(run, None)
         if run("image", "inspect", "--format", "{{.Id}}", IMAGE, missing=True) is None:
@@ -298,14 +296,6 @@ def _install(run, emit, probe, xiaomi=False):
     elif state != "running":
         emit("starting")
     _verify(run, cid)
-    if fresh and xiaomi:
-        import pair
-        emit("component")
-        try:
-            pair.install(run, cid)
-        except Exception:
-            return "component_failed"
-        _verify(run, cid)
     if state != "running":
         _free()
         run("container", "start", cid, timeout=30)
@@ -325,9 +315,9 @@ def _install(run, emit, probe, xiaomi=False):
 
 
 def prepare(mode, emit):
-    """Check loopback first. Installation modes require prior local consent."""
+    """Install only stock HA with prior local consent. Reject legacy jobs."""
     emit("checking")
-    if mode not in ("install", "existing", "xiaomi"):
+    if mode not in ("install", "existing"):
         return "failed"
     try:
         probe = _probe()
@@ -337,8 +327,6 @@ def prepare(mode, emit):
             return "conflict"
         if mode == "existing":
             return "unavailable" if probe == "free" else "conflict"
-        if mode == "xiaomi":
-            return _install(_local_docker(), emit, probe, xiaomi=True)
         return _install(_local_docker(), emit, probe)
     except _Stop as exc:
         return str(exc)

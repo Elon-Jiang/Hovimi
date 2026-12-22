@@ -8,8 +8,6 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "onboarding"))
-import pair
 from onboarding import ha
 
 CID = "a" * 64
@@ -141,32 +139,34 @@ class HA(unittest.TestCase):
             sum(cmd[:2] == ("container", "create") for cmd in self.cmds), 1
         )
 
-    def test_new_volume_only(self):
-        self.setup_docker()
-        self.get.side_effect = [ConnectionRefusedError(), (200, "", b"<home-assistant>"),
-                                (200, "", b"<home-assistant>")]
-        with patch.object(pair, "install") as install:
-            self.assertEqual(self.prepare("xiaomi"), "ready")
-            self.assertEqual(self.prepare("xiaomi"), "existing")
-            install.assert_called_once_with(self.docker, CID)
-            self.assertLess(self.stages.index("component"), self.stages.index("waiting"))
+    def test_legacy_or_brand_mode_rejected_before_any_io(self):
+        # A queued job left by an older preview must not request a brand install.
+        for mode in ("xiaomi", "xiaomi_home", "haier_home", "gree", None):
+            with self.subTest(mode=mode):
+                self.assertEqual(self.prepare(mode), "failed")
+        self.get.assert_not_called()
+        self.process.assert_not_called()
+        self.free.assert_not_called()
 
-    def test_bad_component(self):
-        import io
+    def test_new_install_only_pulls_stock_ha(self):
         self.setup_docker()
-        with patch.object(pair.urllib.request, "urlopen", return_value=io.BytesIO(b"bad")):
-            self.assertEqual(self.prepare("xiaomi"), "component_failed")
-        self.assertEqual(self.state, "created")
+        self.get.side_effect = [ConnectionRefusedError(), (200, "", b"<home-assistant>")]
+        with patch("urllib.request.urlopen", side_effect=AssertionError("download")) as get:
+            self.assertEqual(self.prepare(), "ready")
+        get.assert_not_called()
+        self.assertEqual(
+            [cmd for cmd in self.cmds if cmd[0] == "pull"],
+            [("pull", "--quiet", ha.IMAGE)],
+        )
+        self.assertFalse(any("cp" in cmd or "exec" in cmd for cmd in self.cmds))
 
-    def test_login_target(self):
-        url = ("https://account.xiaomi.com/oauth2/authorize?response_type=code&"
-               "client_id=demo&state=demo&redirect_uri=http%3A%2F%2Fhomeassistant.local"
-               "%3A8123%2Fapi%2Fwebhook%2Ftest")
-        self.assertTrue(pair.official(url))
-        for bad in (url.replace("xiaomi.com", "xiaomi.com.example.org"),
-                    url.replace("homeassistant.local", "other.local"),
-                    url.replace("state=", "absent="), url.replace("https:", "http:")):
-            self.assertFalse(pair.official(bad))
+    def test_reuse_existing_volume_without_injecting_files(self):
+        self.setup_docker()
+        self.volume = ha.OWNER
+        self.get.side_effect = [ConnectionRefusedError(), (200, "", b"<home-assistant>")]
+        self.assertEqual(self.prepare(), "ready")
+        self.assertFalse(any(cmd[:2] == ("volume", "create") for cmd in self.cmds))
+        self.assertFalse(any("cp" in cmd or "exec" in cmd for cmd in self.cmds))
 
     def test_port_reserved(self):
         self.setup_docker()

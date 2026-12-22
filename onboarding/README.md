@@ -4,14 +4,29 @@
 
 个人及家庭非商业使用永久免费。将软件用于商业运营、收费部署或托管等业务，须另获书面授权。构建后可在 `onboarding/dist/` 找到完整预览包及校验值。
 
-2026-12-22 · 开发者预览。本地已验证，尚未部署公开接收端。看板使用合成数据。没有真实用户数、真实留存率或实际回访记录。
+v0.1.2 · 开发者预览。本地已验证，尚未部署公开接收端。看板使用合成数据。没有真实用户数、真实留存率或实际回访记录。
+
+## PA 适配层（本地预览）
+
+入口由宿主或随包 [Skill](SKILL.md) 提供，CLI 自己不能枚举手机应用内部工具。初始化、选择、进度和后续引导共用 [适配器](pa_adapter.py)。本轮参数优先于 HOVIMI_PA、HOVIMI_PA_TOOLS。仅记住入口和家庭选择，跳过可选美化后本地记住偏好。工具清单每轮重查，不写入安装统计。observed 是脚本执行与临时文件读写结果，不证明云电脑重启后数据还在。reported 来自宿主，只影响引导，不能代替授权。visual_candidate 是可能的传输方式，实际自动交付仍需受信接收器。外部平台未实测。
+
+```sh
+sh onboarding/hb init --ha skip --pa lingguang --tools choices,links
+sh onboarding/hb bind demo --pa lingguang --tools image_edit
+sh onboarding/hb guide visual --pa doubao --tools image_edit,choices
+sh onboarding/hb guide later --pa doubao
+sh onboarding/hb status --pa local
+```
+
+用 `python3 -B tests/onboarding_pa_test.py` 运行隔离测试。示例只模拟宿主工具清单，不会真的发图。手机助手可以查目录、提供 My Home Assistant 链接或自装指引，也可以试用虚拟设备。用户需在能访问家庭主机的设备上自行完成配置和授权。
 
 ## 初始化
 
 1. 由本人选择是否使用本机 HA，统计另行选择。默认使用原有离线 Core，原始安装路径和归档保持不变。
 2. 包校验通过后，独立进程检查本机 HA 欢迎页，前台同时展示虚拟灯并安装 Core。HA 下载慢、端口冲突或本地 Docker 不可用时，仍可使用 Core。用 `sh onboarding/hb watch` 看状态，用 `sh onboarding/hb status` 看最近一次结果。无持续驻留的统计守护进程。
 3. 发现已有 HA 时只识别本机页面。只有用户主动选 1 且未发现可用实例，才会通过本地 Docker 使用固定镜像、专属容器和卷。不会自动安装 Docker、改变现有安装或修改主机网络。重复请求不并发创建，模式不同会提示等待当前任务结束再试。安装受阻时保留已建资源。
-4. 交互初始化选 1 时为全新卷预装小米集成。用户可在准备期间选择米家，完成后转入 HA 授权流程。详见[米家首次使用](PREVIEW.md)。后续品牌授权、选家庭、让 PA 查到新鲜的真实灯态，按阶段 01 继续验收。HA 就绪与 Core 接入独立记录。
+4. 等待期间可运行 `sh onboarding/hb integrations` 查离线目录，再用 `sh onboarding/hb bind gree` 等命令选择路径。内置集成按需进入 HA 配置页。独立插件按清单给出自装说明，条件不明就暂停。程序不额外预装第三方插件，也不会删除旧版本已安装的内容。
+5. `sh onboarding/hb plan gree yeelight` 可一次性生成多条路径的只读建议，不启动安装。详见[首次使用说明](PREVIEW.md)。配置页响应、厂商账号授权和 Core 读取真实设备状态是三个独立结果。本版不验证绑定、不向助手同步真实设备。
 
 ## 运营人员如何使用
 
@@ -27,7 +42,7 @@ python3 -B onboarding/collector.py --data-dir "$HOME/.home-butler-collector" ser
 
 ```sh
 sh onboarding/hb init --ha skip --share http://127.0.0.1:8765
-sh onboarding/hb list
+sh onboarding/hb demo-list
 sh onboarding/hb feedback http://127.0.0.1:8765
 sh onboarding/hb stats sync
 ```
